@@ -8,6 +8,8 @@ allowed-tools: Bash(node:*), Bash(mkdir:*), Bash(cat:*), Bash(echo:*), Bash(curl
 
 Generate Diablo II: Resurrected `.d2i` item files from natural language descriptions.
 
+Use the built CLI at `${CLAUDE_PLUGIN_ROOT}/dist/d2i/scripts/d2i.cjs`. For offline .d2s inspection or strength previews read `docs/saves.md` first.
+
 ## Skill Routing
 
 | Request type | Skill | Examples |
@@ -32,7 +34,7 @@ Generate Diablo II: Resurrected `.d2i` item files from natural language descript
 /d2i search magic prefix for Barbarian skill tabs
 /d2i build a Pitzerker for MF runs
 /d2i build a Necromancer loadout level 50-60, prefer sets, fill with uniques
-/d2i make a 6-socket Phase Blade with Grief runeword
+/d2i make a 5-socket Phase Blade with Grief runeword
 /d2i read ~/Downloads/Enigma.d2i
 /d2i what's in this d2i file?
 ```

@@ -3,7 +3,7 @@
 Pre-built `.d2i` item files for testing and single-player use. Import via [D2RuneWizard Hero Editor](https://d2runewizard.com/hero-editor) (raw format) or read with the CLI:
 
 ```bash
-npx tsx cli/src/index.ts --read examples/cheats/god-charm.d2i
+node dist/d2i/scripts/d2i.cjs --read examples/cheats/god-charm.d2i
 ```
 
 ## cheats/

@@ -9,6 +9,11 @@ description: >-
   For individual items or searches, use the d2r-items skill instead.
 ---
 
+Use Node.js 22+. Replace `<cli>` with the absolute path to `scripts/d2i.cjs`
+in the portable d2i skill, or `../../dist/d2i/scripts/d2i.cjs` relative to
+this source SKILL.md after building the repo. Use fresh absolute paths for
+specs and outputs. Existing outputs are protected. Check exit status and JSON.
+
 # D2R Loadout Builder
 
 Build complete character equipment sets for Diablo II: Resurrected. Uses the `d2r-items` skill's CLI for item generation.
@@ -484,7 +489,7 @@ If no clear meta exists for the build direction, note that and provide only gene
 
 ## CLI Reference
 
-All commands use: `npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" <command>`
+All commands use: `node "<cli>" <command>`
 
 Key commands for loadout building:
 
@@ -499,5 +504,5 @@ Key commands for loadout building:
 | `--resolve-stats --quality runeword --id <n> --type <t>` | Runeword stats with rune-in-socket bonuses (weapon/helm/shield/armor) |
 | `--lookup-skill "<name>"` | Search skill names and get numeric IDs |
 | `--search --quality unique --type body-armor` | Search body armor only (excludes helms/shields/boots) |
-| `--file /tmp/d2r-spec.json` | Generate items (single or batch array) |
+| `--file <spec-path>` | Generate items (single or batch array) |
 | `--read <file.d2i>` | Read a generated `.d2i` file and verify `requiredLevel`, `requiredStr`, `requiredDex` |

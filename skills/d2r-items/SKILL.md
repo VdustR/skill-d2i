@@ -10,18 +10,22 @@ description: >-
   For full character loadouts / builds, use the d2r-loadout skill instead.
 ---
 
+Use Node.js 22+. Replace `<cli>` with the absolute path to `scripts/d2i.cjs`
+in the portable d2i skill, or `../../dist/d2i/scripts/d2i.cjs` relative to
+this source SKILL.md after building the repo. Use fresh absolute paths for
+specs and outputs. Existing outputs are protected. Check exit status and JSON.
+
 # D2R Item Generator
 
 Generate `.d2i` item files for Diablo II: Resurrected single-player use. Uses `@dschu012/d2s` for binary encoding (D2R version 99 / 0x63).
 
-Data source: [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (master branch, cached locally via `--setup`).
+Data source: [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (pinned revision, cached locally via `--setup`).
 
 ## Data Source & Limitations
 
-- **Source**: master branch tarball from [blizzhackers/d2data](https://github.com/blizzhackers/d2data)
+- **Source**: Pinned JSON tables from [blizzhackers/d2data](https://github.com/blizzhackers/d2data)
 - **Coverage**: depends on when the repo was last updated — check the commit history for the actual D2R patch version
-- **Check freshness**: `gh api "repos/blizzhackers/d2data/commits?per_page=3&path=json/uniqueitems.json" --jq '.[] | "\(.commit.committer.date) | \(.commit.message)"'`
-- **Local cache metadata**: `~/.cache/game-d2i-skills/d2data/_meta.json` records `fetchedAt` timestamp
+- Run `node "<cli>" --data-status` to verify the active revision and table hashes.
 - **Display name mismatch**: some items have different internal names (`index` field) vs in-game display names (from `allstrings-eng.json`). For example, "Latent Cold Rupture" is stored as "PreCrafted Cold Rupture". When a lookup returns no results, the item may exist under a different internal name — check `allstrings-eng.json` or search the web to find the mapping.
 - **Refresh**: run `--update-data` to re-download from the repo
 
@@ -36,13 +40,13 @@ When the user uses non-English item names, slang, or abbreviations, **do not ass
 
 ## First-Time Setup
 
-Before any search or generation, ensure d2data is cached locally:
+Check `--data-status` first. Only if missing, initialize the pinned tables:
 
 ```bash
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --setup
+node "<cli>" --setup
 ```
 
-This downloads the full d2data repository (tarball) to `~/.cache/game-d2i-skills/d2data/`. Run `--update-data` to refresh after a game patch.
+This downloads 13 pinned JSON tables into a snapshot under `~/.cache/game-d2i-skills/d2data/`. Run `--update-data` to refresh after a game patch.
 
 ## Output Format
 
@@ -77,9 +81,13 @@ Always inform the user which class before generating.
 
 1. Translate the item name to English if needed
 2. **Lookup** — `--lookup "<name>"` to get code and uniqueId/setId
-3. Build ItemSpec JSON with `itemCode`, `quality`, `uniqueId`/`setId` — **omit `stats` to auto-resolve from d2data** (uses max rolls = perfect item)
-4. Write to `/tmp/d2r-spec.json`, **Generate** — `--file /tmp/d2r-spec.json`
-5. Report output path, file size, and legitimacy class
+3. Build ItemSpec JSON with `itemCode`, `quality`, required item `level` (1–99, e.g. 99 for Windforce), and `uniqueId`/`setId` — **omit `stats` to auto-resolve from d2data** (uses max rolls = perfect item)
+4. Write to `<spec-path>`, **Generate** — `--file <spec-path>`
+5. Inspect with `--read <output-path>` and report output path, file size, and legitimacy class
+
+```json
+{"itemCode":"6lw","quality":"unique","level":99,"uniqueId":266}
+```
 
 **Auto-resolve**: when the item has a `uniqueId` or `setId`, the CLI automatically resolves from d2data (`--setup` required):
 - **Stats** — omit or leave `stats` empty to auto-resolve (max rolls = perfect item). Provide `stats` explicitly to override (for modified/impossible items).
@@ -175,14 +183,14 @@ Note: suffix 290 = "of Fortune" (MF 3-5% on small charms). Search result IDs can
 
 ## CLI Reference
 
-All commands use: `npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" <command>`
+All commands use: `node "<cli>" <command>`
 
 ### --setup / --update-data
 
 Download d2data JSON files to local cache. Required before `--search`.
 
 ```bash
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --setup
+node "<cli>" --setup
 ```
 
 ### --lookup \<name\>
@@ -190,7 +198,7 @@ npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/inde
 Fast fuzzy name search from d2s constants (no d2data cache needed):
 
 ```bash
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --lookup "windforce"
+node "<cli>" --lookup "windforce"
 ```
 
 ```json
@@ -208,7 +216,7 @@ npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/inde
 Rich search across cached d2data (requires `--setup` first):
 
 ```bash
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --search [filters]
+node "<cli>" --search [filters]
 ```
 
 **Filters:**
@@ -254,13 +262,13 @@ Preview the auto-resolved stats for an item (useful for debugging):
 
 ```bash
 # Unique/set items
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --resolve-stats --quality set --id 80
+node "<cli>" --resolve-stats --quality set --id 80
 
 # Runeword (T1Code properties only)
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --resolve-stats --quality runeword --id 155
+node "<cli>" --resolve-stats --quality runeword --id 155
 
 # Runeword with rune-in-socket bonuses (--type specifies base item category)
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --resolve-stats --quality runeword --id 155 --type shield
+node "<cli>" --resolve-stats --quality runeword --id 155 --type shield
 ```
 
 ```json
@@ -274,7 +282,7 @@ For runewords, the output includes `name`, `runes`, and `baseTypes` fields. The 
 Search for skill names and their numeric IDs (requires `--setup`):
 
 ```bash
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --lookup-skill blizzard
+node "<cli>" --lookup-skill blizzard
 ```
 
 ```json
@@ -287,10 +295,10 @@ Generate .d2i file(s) from an ItemSpec JSON. Accepts a single object or a JSON a
 
 ```bash
 # Single item
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --file /tmp/d2r-spec.json
+node "<cli>" --file <spec-path>
 
 # Single item with format override
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --file /tmp/d2r-spec.json --format raw
+node "<cli>" --file <spec-path> --format raw
 ```
 
 **Single item output:**
@@ -309,7 +317,7 @@ npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/inde
 
 The format can be set via `--format` flag or `"format"` field in the spec JSON (spec field takes precedence).
 
-When `outputPath` is set per item in the spec array, each item is written to that path instead of the default timestamp-based name.
+When `outputPath` is set per item in the spec array, each item is written to that path instead of the default UUID-based name.
 
 ---
 
@@ -371,9 +379,9 @@ When `outputPath` is set per item in the spec array, each item is written to tha
 
 ## Notes
 
-- **Single item** output defaults to `$TMPDIR/d2r-items/<code>-<timestamp>.d2i`
+- **Single item** output defaults to `$TMPDIR/d2r-items/<code>-<uuid>.d2i`
 - **Loadout** output uses a named folder: `$TMPDIR/d2r-items/<loadout-name>/<slot>-<item-name>.d2i` (set via `outputPath` per spec)
-- Only D2R version 99 (latest patch)
+- Uses v99 constants. Check game compatibility independently.
 - For single-player / Hero Editor import only
 - For runeword items: set base item code + `runewordId` — runes, sockets, and `runewordAttributes` are auto-resolved from d2data
 - Unique items: Larzuk gives exactly 1 socket to unique items

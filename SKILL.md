@@ -1,0 +1,24 @@
+---
+name: d2i
+description: Generate, search and decode Diablo II Resurrected offline .d2i items and loadouts, inspect supported v105 .d2s characters or preview a strength edit. 暗黑破壞神二離線裝備、配裝與角色存檔。
+---
+
+# Offline Diablo II tools
+
+Resolve paths from the directory containing this file. Use Node.js 22+ and
+`node "<skill-dir>/scripts/d2i.cjs" --help`. In a source checkout use
+`dist/d2i/scripts/d2i.cjs` after `npm --prefix cli ci` and `npm --prefix cli run build`.
+Use absolute paths for inputs and outputs. CLI paths resolve against the caller's directory.
+
+Read only the relevant guide below.
+All CLI examples refer to the same executable.
+
+- Search or generate one item — [items](skills/d2r-items/SKILL.md).
+- Plan a loadout — [loadout](skills/d2r-loadout/SKILL.md), then use the item guide for specs.
+- Inspect an item — [read](skills/d2r-read/SKILL.md).
+- Inspect or edit an offline character — [saves](docs/saves.md). Preview first. Write only a requested new copy. Never replace a live save or insert items into it.
+
+Use `--data-status` before data-backed operations. Run `--setup` if missing.
+Keep the active revision unless an update is requested. Use a fresh JSON spec
+path and inspect generated files with `--read`. Report paths, warnings and failures.
+A codec round trip alone cannot establish game compatibility.

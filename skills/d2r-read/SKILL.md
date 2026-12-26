@@ -7,6 +7,11 @@ description: >-
   a .d2i file for debugging or comparison.
 ---
 
+Use Node.js 22+. Replace `<cli>` with the absolute path to `scripts/d2i.cjs`
+in the portable d2i skill, or `../../dist/d2i/scripts/d2i.cjs` relative to
+this source SKILL.md after building the repo. Use fresh absolute paths for
+specs and outputs. Existing outputs are protected. Check exit status and JSON.
+
 # D2R Item Reader
 
 Read and decode `.d2i` item files into human-readable JSON. Useful for inspecting items, debugging generation issues, or comparing files.
@@ -14,7 +19,7 @@ Read and decode `.d2i` item files into human-readable JSON. Useful for inspectin
 ## Usage
 
 ```bash
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --read <file.d2i>
+node "<cli>" --read <file.d2i>
 ```
 
 Alias: `--decode` works the same as `--read`.
@@ -37,7 +42,7 @@ The output is JSON with these fields per item:
 | `type` | 3-4 char item code (e.g., `xtp` for Mage Plate) |
 | `quality` | Numeric quality: 1=low, 2=normal, 3=superior, 4=magic, 5=set, 6=rare, 7=unique, 8=craft |
 | `level` | Item level (ilvl) |
-| `version` | Binary version string (`"101"` = D2R v99) |
+| `version` | Binary version string (item bits only) |
 | `identified` | Whether the item is identified |
 | `ethereal` | Whether the item is ethereal |
 | `socketed` | Whether the item has sockets |
@@ -79,15 +84,15 @@ On parse failure, the output includes `{ success: false, error: "..." }` with th
 
 ```bash
 # Read a generated d2i file
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --read /tmp/d2r-items/xtp-1234567890.d2i
+node "<cli>" --read /tmp/d2r-items/xtp-1234567890.d2i
 
 # Decode a downloaded d2i
-npx --prefix "${CLAUDE_PLUGIN_ROOT}/cli" tsx "${CLAUDE_PLUGIN_ROOT}/cli/src/index.ts" --decode ~/Downloads/Enigma.d2i
+node "<cli>" --decode ~/Downloads/Enigma.d2i
 ```
 
 ## Limitations
 
-- Only supports D2R v99 format (version string `"101"`); older D2 Classic or LoD formats may fail
+- Uses v99 item constants. The item version bits do not specify a save version.
 - Stat names come from `@dschu012/d2s` constants data — some may show empty names if not mapped
 - Does not resolve human-readable item or unique names (outputs codes and IDs)
 - `requiredLevel`, `requiredStr`, `requiredDex` are calculated from d2data (`--setup` required); without d2data cache, these fields are omitted

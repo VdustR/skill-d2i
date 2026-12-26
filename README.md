@@ -1,137 +1,94 @@
 # skill-d2i
 
-Claude Code plugin for generating Diablo II: Resurrected `.d2i` item files from natural language.
+暗黑破壞神 II 獄火重生的離線物品工具。可搜尋裝備與詞綴、解析符文組、生成與讀取單件或整批 .d2i，並提供實驗性的 v105 角色存檔檢查與力量修改副本。
 
-> Plugin name in `plugin.json` is `game-d2i-skills`.
+The same Node CLI powers an Agent Skills bundle, the original Claude Code
+plugin and ordinary terminal use. Natural-language interpretation belongs to
+the host agent. The CLI accepts structured arguments and JSON.
 
-## Features
+## Quick start
 
-- **Single item** — `/d2i give me a legit Windforce`
-- **Condition search** — `/d2i find Amazon-exclusive set items`
-- **Full loadout** — `/d2i build a Necromancer loadout level 50-60, prefer sets, fill with uniques`
-- Auto-resolves stats and sockets from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) for unique/set items
-- Supports both standard D2I format and [D2RuneWizard Hero Editor](https://d2runewizard.com/hero-editor) raw format
+Use Node.js 22+ with npm. Run from the repository root.
 
-## Install
-
-```bash
-git clone https://github.com/VdustR/skill-d2i.git
-claude --plugin-dir ./skill-d2i
+```sh
+npm --prefix cli ci
+npm --prefix cli run build
+node dist/d2i/scripts/d2i.cjs --lookup Windforce
+node dist/d2i/scripts/d2i.cjs --setup
+node dist/d2i/scripts/d2i.cjs --file examples/windforce.json
 ```
 
-> **Note:** This plugin requires `--plugin-dir` (not `skills add`) because the skills depend on the bundled CLI via `${CLAUDE_PLUGIN_ROOT}`.
+The last command prints an absolute output path. Pass it to `--read`.
+A prebuilt portable folder needs only Node.js. Run the following inside it.
 
-## Setup
-
-First-time setup downloads ~2 MB of game data from [d2data](https://github.com/blizzhackers/d2data). Required before generating items that use auto-resolved stats (unique/set):
-
-```
-/d2i setup
-```
-
-## Output Formats
-
-| Tool | Format | Description |
-|------|--------|-------------|
-| [D2RuneWizard Hero Editor](https://d2runewizard.com/hero-editor) | `raw` | Raw item bytes (no container header) |
-| Other / General | `d2` | Standard D2I: `JM` header + uint16 count + item bytes |
-
-Select via `--format raw` on the CLI, or `"format": "raw"` in the ItemSpec JSON (spec field takes precedence).
-
-## CLI
-
-The plugin includes a CLI at `cli/` powered by [@dschu012/d2s](https://github.com/dschu012/d2s) (D2R version 99).
-
-```bash
-cd cli && npm install
+```sh
+node scripts/d2i.cjs --help
+node scripts/d2i.cjs --data-status
+node scripts/d2i.cjs --search --quality unique --query Windforce
+node scripts/d2i.cjs --resolve-stats --quality runeword --id 155 --type shield
+node scripts/d2i.cjs --lookup-skill blizzard
 ```
 
-```bash
-# Download game data
-npx tsx src/index.ts --setup
+## Choose an entry point
 
-# Fuzzy name lookup (no setup needed)
-npx tsx src/index.ts --lookup "windforce"
+| Host | Installation | Example |
+| --- | --- | --- |
+| Codex | Copy the entire built `dist/d2i` folder into the project's `.agents/skills/` | `$d2i 幫我做一把風之力，再讀回確認` |
+| Claude Code | Build first, then run `claude --plugin-dir .` in the checkout | Use the plugin's d2i command or ask for a loadout |
+| Other [Agent Skills](https://agentskills.io/specification) hosts | Put the complete `d2i/` directory under the host's skill search path | Ask the agent to use d2i |
+| Shell or custom runner | Invoke the bundled CJS file via Node | Parse stdout JSON and check exit status |
 
-# Search with filters
-npx tsx src/index.ts --search --quality unique --type helm --max-level 60
-npx tsx src/index.ts --search --class amazon --quality set
+Restart or refresh skill discovery after copying. The host needs permission to
+run Node, read the selected inputs and create outputs. Network access is needed
+only to download game data at runtime. Copying just SKILL.md omits the CLI.
+No global npm installation, Claude environment variable, curl or tar is needed
+to run the bundle. Host discovery and permissions vary. Only the portable CLI
+workflow has been exercised here.
 
-# Preview auto-resolved stats
-npx tsx src/index.ts --resolve-stats --quality unique --id 266
+## Item workflow
 
-# Read / inspect a .d2i file
-npx tsx src/index.ts --read examples/cheats/god-charm.d2i
+1. Use `--lookup NAME` for a substring match in the local v99 constants.
+2. Use `--search --quality unique --query NAME` to cross-check the cached game
+   tables. A table update can introduce items the codec cannot serialize.
+3. Supply one JSON object or an array with `--file PATH`. See the
+   [ItemSpec guide](skills/d2r-items/SKILL.md), [loadouts](skills/d2r-loadout/SKILL.md)
+   and [inspection guide](skills/d2r-read/SKILL.md).
+4. Check the returned paths using `--read PATH`. The default raw format has
+   no container. Use `--format d2` for JM plus a little-endian count.
+   Per-item format wins. Outputs use fresh UUIDs in the system temp directory
+   unless an explicit .d2i path is provided. Existing paths fail. Batches
+   run sequentially and earlier outputs remain if a later item fails.
 
-# Generate .d2i from spec
-npx tsx src/index.ts --file spec.json
-npx tsx src/index.ts --file spec.json --format raw
+## Updating game tables
+
+`--setup` installs a [pinned d2data revision](https://github.com/blizzhackers/d2data/commit/51e7826e67515f4a84583ebaa882339aeeb99758).
+`--update-data` resolves master once and downloads the 13 required tables at
+that SHA. Use `--data-status` to check local SHA-256 hashes, revision and path.
+For reproducible rollback use `--setup --revision FULL_COMMIT_SHA`.
+The new snapshot becomes active only after every table passes basic shape
+checks. Old snapshots stay on disk. Legacy flat caches remain readable without
+hash verification. Set `D2I_DATA_DIR` to isolate profiles or override
+`~/.cache/game-d2i-skills/d2data`. The hashes detect local changes relative
+to download time. They do not certify upstream content or patch compatibility.
+
+## Character saves
+
+Read [the feasibility report](docs/saves.md) before using `--save`. Inspection
+and strength preview leave the original untouched. Only an explicit `--out`
+creates a separate .d2s file. Inventory insertion and shared stash editing are
+unsupported. The public template passed a byte-for-byte reversal test.
+In-game loading and third-party editor compatibility remain unverified.
+
+## Development
+
+```sh
+npm --prefix cli run typecheck
+npm --prefix cli test
+npm --prefix cli run verify:live
 ```
 
-## Project Structure
+Tests use isolated temporary directories. The live check downloads pinned
+tables and a public character fixture. See [architecture](docs/architecture.md)
+for module boundaries, compatibility risks and release checks.
 
-```
-.claude-plugin/plugin.json   Plugin manifest
-commands/d2i.md              /d2i slash command
-skills/
-  d2r-items/                 Single item generation, search, magic items
-    SKILL.md                 Workflows, CLI reference, ItemSpec format
-    references/
-      common-stats.md        Frequently used stat IDs and value formats
-  d2r-loadout/               Full character loadout builder
-  d2r-read/                  Read / inspect .d2i files
-examples/                    Sample .d2i files
-cli/
-  src/
-    index.ts                 CLI entry point
-    item-builder.ts          ItemSpec JSON → IItem
-    d2i-writer.ts            IItem → .d2i binary
-    prop-resolver.ts         d2data properties → d2s stats + sockets
-    data-fetcher.ts          d2data download and cache
-    search.ts                Local search across cached d2data
-    constants-loader.ts      D2R v99 constants initialization
-```
-
-## Examples
-
-Pass these as arguments to `/d2i`:
-
-```
-/d2i build a Cold Sorc endgame loadout with conviction break
-```
-
-```
-/d2i build an Assassin loadout based on Natalya's set, fill remaining slots with best-in-slot uniques
-```
-
-```
-/d2i build a Barbarian MF loadout
-```
-
-```
-/d2i build an Amazon leveling loadout for level 10-20
-```
-
-```
-/d2i generate a cheated small charm with all stats at max values
-```
-
-## Known Issues
-
-- **D2RuneWizard Hero Editor** displays incorrect "Required Level" for magic items due to affix data indexing bugs in its JavaScript. The generated `.d2i` files are correct — verify with `--read` or in-game:
-  ```bash
-  npx tsx cli/src/index.ts --read path/to/item.d2i
-  ```
-
-## Tested
-
-Last tested: 2026-02-28
-
-| Component | Detail |
-|-----------|--------|
-| Diablo II: Resurrected | Patch 3.1.1 (Reign of the Warlock) |
-| [blizzhackers/d2data](https://github.com/blizzhackers/d2data) | [`a2b3f47`](https://github.com/blizzhackers/d2data/commit/a2b3f47) (2026-02-27) |
-
-## License
-
-[MIT](LICENSE)
+[MIT](LICENSE) · [Third-party notices](THIRD_PARTY.md)

@@ -97,7 +97,7 @@ export function resolveItem(
   const propMap = buildPropMap();
 
   const found = findItemEntry(quality, itemId);
-  if (!found) return { stats: [], sockets: 0, ethereal: false, indestructible: false };
+  if (!found) throw new Error(`Unknown ${quality} ID: ${itemId}`);
 
   const { entry: itemEntry, maxProps } = found;
   const stats: ResolvedStat[] = [];
