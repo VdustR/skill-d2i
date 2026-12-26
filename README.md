@@ -104,7 +104,7 @@ The format (raw or JM) is preserved. Recheck unusual affixes and socket bonuses.
 Read [the feasibility report](docs/saves.md) before using `--save`. Inspection
 and strength preview leave the original untouched. Only an explicit `--out`
 creates a separate .d2s file. Inventory insertion is experimental and copy-only. See [Perfect saves](docs/perfect.md) for the separate shared refill and class reset commands. The public template passed a byte-for-byte reversal test.
-In-game loading and third-party editor compatibility remain unverified.
+See the [verification record](docs/verification.md) for the tested build and results.
 
 ## Optional MCP server
 

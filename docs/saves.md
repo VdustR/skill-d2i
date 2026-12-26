@@ -65,4 +65,4 @@ The integration test removes the inserted record, restores those fields
 and compares every byte to the original. It also checks source preservation,
 duplicate rejection and recovery of the inserted item. Fixtures are pinned
 to [d2r-saver](https://github.com/TrayHard/d2r-saver/tree/44a40daa4c1c4a70dd762e5beb2f0c8d03477f50/test/fixtures).
-These are file-level checks. In-game reloads remain unverified.
+See the [verification record](verification.md) for the tested build and results.
