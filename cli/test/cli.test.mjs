@@ -28,6 +28,19 @@ test("portable CLI runs outside the checkout without game data", () => {
 });
 
 const spec = { itemCode: "cm1", quality: "magic", level: 40, stats: [{ id: 0, values: [2] }] };
+test("legacy charm converts once, preserving all 26 stats", () => {
+  const input = fileURLToPath(new URL("../../examples/cheats/god-charm.d2i", import.meta.url));
+  const args = ["--convert", input, "--from", "99", "--out", "new.d2i"];
+  const old = run(["--read", input]);
+  assert.equal(old.codec, "99");
+  run(args);
+  const current = run(["--read", "new.d2i"]);
+  assert.equal(current.codec, "105");
+  assert.equal(current.items[0].magicAttributes.length, 26);
+  assert.deepEqual(current.items, old.items);
+  run(args, 1);
+  run(["--stash", input], 1);
+});
 test("batch keeps raw and JM formats distinct, even with identical codes", () => {
   writeFileSync(join(root, "two.json"), JSON.stringify([spec, { ...spec, format: "d2" }]));
   const { results } = run(["--file", "two.json"]);
@@ -118,6 +131,9 @@ test("failed data refresh leaves previous verified snapshot usable", () => {
   writeFileSync(mock, 'global.fetch = async url => new Response(url.endsWith("gems.json") ? "{}" : JSON.stringify({row:{code:"x","*Id":1,"*ID":1,Name:"x",index:"x",Stat:"x"}}));');
   run(["--setup"], 1, flags);
   assert.equal(run(["--data-status"]).dir, dir);
-  writeFileSync(join(dir, "armor.json"), "{}");
+  const imported = run(["--import-data", dir]);
+  assert.match(imported.revision, /^local-[a-f0-9]{64}$/);
+  assert.equal(run(["--data-status"]).verified, true);
+  writeFileSync(join(imported.dir, "armor.json"), "{}");
   assert.match(run(["--data-status"], 1).error, /Checksum mismatch/);
 });

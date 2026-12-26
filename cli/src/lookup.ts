@@ -1,4 +1,4 @@
-import type { IConstantData } from "@dschu012/d2s/lib/d2/types";
+import type { IConstantData } from "@d2runewizard/d2s/lib/d2/types";
 
 // --lookup: fuzzy search constants by name (no d2data needed)
 interface LookupResult {

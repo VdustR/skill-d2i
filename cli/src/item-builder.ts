@@ -1,4 +1,4 @@
-import type { IItem, IMagicProperty, IConstantData } from "@dschu012/d2s/lib/d2/types";
+import type { IItem, IMagicProperty, IConstantData } from "@d2runewizard/d2s/lib/d2/types";
 
 export interface SocketedItemSpec {
   itemCode: string;
@@ -96,11 +96,7 @@ export function buildItem(spec: ItemSpec, constants: IConstantData): IItem {
     personalized_name: "",
     given_runeword: spec.runewordId != null ? 1 : 0,
 
-    // CRITICAL: must be "100", not "101".
-    // "100" (binary 4) = D2R v99 item version. The D2R game accepts this.
-    // "101" (binary 5) = D2R v105 — causes runeword items to silently disappear in-game.
-    // Note: the item version field is metadata only; the binary serialization format
-    // is controlled separately by D2R_WRITE_VERSION in d2i-writer.ts.
+    // Legacy expansion metadata is independent of the v105 record layout.
     version: "100",
 
     // Location: stored in inventory
@@ -111,7 +107,7 @@ export function buildItem(spec: ItemSpec, constants: IConstantData): IItem {
     alt_position_id: 0,
 
     // Type
-    type: spec.itemCode.padEnd(4, " "),
+    type: spec.itemCode.trim(),
     type_id: typeId,
     type_name: "",
     quest_difficulty: 0,
@@ -245,7 +241,7 @@ function buildSocketedItem(spec: SocketedItemSpec, parentLevel: number, constant
       position_x: 0,
       position_y: 0,
       alt_position_id: 0,
-      type: code.padEnd(4, " "),
+      type: code.trim(),
       type_id: ItemType.Other,
       type_name: "",
       quest_difficulty: 0,

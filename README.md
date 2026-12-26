@@ -47,7 +47,7 @@ workflow has been exercised here.
 
 ## Item workflow
 
-1. Use `--lookup NAME` for a substring match in the local v99 constants.
+1. Use `--lookup NAME` for a substring match in the local v105 constants.
 2. Use `--search --quality unique --query NAME` to cross-check the cached game
    tables. A table update can introduce items the codec cannot serialize.
 3. Supply one JSON object or an array with `--file PATH`. See the
@@ -71,13 +71,47 @@ hash verification. Set `D2I_DATA_DIR` to isolate profiles or override
 `~/.cache/game-d2i-skills/d2data`. The hashes detect local changes relative
 to download time. They do not certify upstream content or patch compatibility.
 
+Use `--import-data DIR` for offline setup from the 13 d2data JSON files in
+a previously verified snapshot or a compatible json/ export. The CLI records a
+local content hash. Raw game archives and TSV files need separate extraction
+and conversion. Keep the codec constants aligned with the selected game edition.
+
+## Migrating from 0.2
+
+New items use @d2runewizard/d2s 2.0.136 and v105 constants. Read reports the
+first successful codec. Standalone records have no reliable version header.
+For known legacy files use `--convert old.d2i --from 99 --out new.d2i`.
+Select `99-wide` only for legacy exports with 10-bit current durability.
+The format (raw or JM) is preserved. Recheck unusual affixes and socket bonuses.
+
 ## Character saves
 
 Read [the feasibility report](docs/saves.md) before using `--save`. Inspection
 and strength preview leave the original untouched. Only an explicit `--out`
-creates a separate .d2s file. Inventory insertion and shared stash editing are
-unsupported. The public template passed a byte-for-byte reversal test.
+creates a separate .d2s file. Inventory insertion is experimental and copy-only. Shared stashes are read-only. The public template passed a byte-for-byte reversal test.
 In-game loading and third-party editor compatibility remain unverified.
+
+## Optional MCP server
+
+From the source tree, build the CLI and run `npm --prefix mcp ci`. Configure
+your MCP host with this stdio example, adjusting both absolute paths.
+
+```json
+{
+  "mcpServers": {
+    "d2i": {
+      "command": "node",
+      "args": ["C:/tools/skill-d2i/mcp/server.mjs"],
+      "env": { "D2I_INPUT_DIR": "C:/D2R-offline-copies" }
+    }
+  }
+}
+```
+
+The eight read-only tools are lookup, search, data_status, item, character,
+stash, preview_insert and preview_strength. Pass filenames directly inside
+the configured folder. File tools require this folder. CLI writes stay separate.
+The portable ZIP contains only the skill and CLI. MCP requires the source ZIP.
 
 ## Development
 
@@ -85,6 +119,8 @@ In-game loading and third-party editor compatibility remain unverified.
 npm --prefix cli run typecheck
 npm --prefix cli test
 npm --prefix cli run verify:live
+npm --prefix mcp ci
+npm --prefix mcp test
 ```
 
 Tests use isolated temporary directories. The live check downloads pinned

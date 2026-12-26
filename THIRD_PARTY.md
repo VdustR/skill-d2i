@@ -1,5 +1,5 @@
-The portable CLI bundles @dschu012/d2s 2.0.36 by dschu012 (ISC per npm metadata).
-Source https://github.com/dschu012/d2s
+The portable CLI bundles @d2runewizard/d2s 2.0.136 by prowner, derived from dschu012/d2s (ISC per npm metadata).
+Source https://github.com/prowner/d2s
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice

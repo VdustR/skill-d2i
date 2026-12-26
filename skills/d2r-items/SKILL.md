@@ -17,7 +17,7 @@ specs and outputs. Existing outputs are protected. Check exit status and JSON.
 
 # D2R Item Generator
 
-Generate `.d2i` item files for Diablo II: Resurrected single-player use. Uses `@dschu012/d2s` for binary encoding (D2R version 99 / 0x63).
+Generate `.d2i` item files for Diablo II: Resurrected single-player use. Uses `@d2runewizard/d2s` for binary encoding (D2R version 105 / 0x69).
 
 Data source: [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (pinned revision, cached locally via `--setup`).
 
@@ -381,7 +381,7 @@ When `outputPath` is set per item in the spec array, each item is written to tha
 
 - **Single item** output defaults to `$TMPDIR/d2r-items/<code>-<uuid>.d2i`
 - **Loadout** output uses a named folder: `$TMPDIR/d2r-items/<loadout-name>/<slot>-<item-name>.d2i` (set via `outputPath` per spec)
-- Uses v99 constants. Check game compatibility independently.
+- Uses v105 constants. Check game compatibility independently.
 - For single-player / Hero Editor import only
 - For runeword items: set base item code + `runewordId` — runes, sockets, and `runewordAttributes` are auto-resolved from d2data
 - Unique items: Larzuk gives exactly 1 socket to unique items

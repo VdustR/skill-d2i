@@ -8,7 +8,7 @@ allowed-tools: Bash(node:*), Bash(mkdir:*), Bash(cat:*), Bash(echo:*), Bash(curl
 
 Generate Diablo II: Resurrected `.d2i` item files from natural language descriptions.
 
-Use the built CLI at `${CLAUDE_PLUGIN_ROOT}/dist/d2i/scripts/d2i.cjs`. For offline .d2s inspection or strength previews read `docs/saves.md` first.
+Use the built CLI at `${CLAUDE_PLUGIN_ROOT}/dist/d2i/scripts/d2i.cjs`. For offline characters, insertion, extraction or shared stashes read `docs/saves.md` first.
 
 ## Skill Routing
 

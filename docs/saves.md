@@ -25,9 +25,44 @@ the skills marker and the first JM list header. Unknown stat widths fail closed.
 The checksum is a rotated 32-bit sum with byte addition. The writer changes only
 the existing strength bits and checksum, then parses the copy before exclusive creation.
 
-The item count is informational. The remainder is opaque and may itself be
-invalid. A complete inventory editor needs a verified v105 codec, parent and
-socket boundaries, free grid placement, collision checks, correct counts,
-and preservation of corpses, mercenaries, golems and followers. Test against
-multiple populated characters and independent in-game reloads before enabling
-insertion. Shared stash files and online characters are outside this workflow.
+## Inspect and copy equipment
+
+Run inside the portable d2i folder. From a source checkout use
+`node dist/d2i/scripts/d2i.cjs`. Use fresh paths for every output.
+Standalone items and shared stashes both use .d2i but have different layouts.
+
+```sh
+node scripts/d2i.cjs --inventory Hero.d2s
+node scripts/d2i.cjs --stash Shared.d2i
+node scripts/d2i.cjs --extract Shared.d2i 0 0 --out charm.d2i
+node scripts/d2i.cjs --read charm.d2i
+node scripts/d2i.cjs --insert Hero.d2s charm.d2i
+node scripts/d2i.cjs --insert Hero.d2s charm.d2i --out copy-with-charm.d2s
+node scripts/d2i.cjs --inventory copy-with-charm.d2s
+node scripts/d2i.cjs --extract Hero.d2s hero 0 --out first-item.d2i
+```
+
+Indices start at zero in the returned arrays. Extraction copies one parent
+record with its socket children. Originals remain in place, so loading both
+copies can create duplicate IDs across saves. Material pages cannot be
+exported. Shared stash support targets six-sector v105 files and is read-only.
+
+Use `--insert` without `--out` first. It expects one v105 non-simple item
+with an ID. For known old items use `--convert old.d2i --from 99 --out new.d2i`.
+The insert operation targets a 10 by 4 backpack and leaves equipment slots
+alone. It rejects ears, shared stack records, duplicate IDs in parsed items,
+unknown dimensions and insufficient space. It cannot check another character,
+the shared stash, unique-charm limits or game legality.
+
+The reader checks the JM header after the parent list and compares
+the item IDs and codes with the full character decoder. A fresh level-one
+template may fail the full decoder. In this case only limited --save operations
+are available. No fallback rewrites the character through a full serializer.
+
+The new record has its location bits 35–52 set for the selected rectangle.
+The only changes to existing bytes are file size, checksum and parent count.
+The integration test removes the inserted record, restores those fields
+and compares every byte to the original. It also checks source preservation,
+duplicate rejection and recovery of the inserted item. Fixtures are pinned
+to [d2r-saver](https://github.com/TrayHard/d2r-saver/tree/44a40daa4c1c4a70dd762e5beb2f0c8d03477f50/test/fixtures).
+These are file-level checks. In-game reloads remain unverified.

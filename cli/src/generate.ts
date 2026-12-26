@@ -5,9 +5,10 @@ import { buildItem, ItemSpec } from "./item-builder";
 import { writeD2i, D2iFormat } from "./d2i-writer";
 import { isCached, loadData } from "./data-fetcher";
 import { resolveItem, resolveRuneword } from "./prop-resolver";
-import type { IConstantData } from "@dschu012/d2s/lib/d2/types";
+import type { IConstantData } from "@d2runewizard/d2s/lib/d2/types";
 import { randomUUID } from "node:crypto";
 import { fatal } from "./errors";
+import { decode } from "./codec";
 
 const bases = new Map<string, any>();
 function baseByCode(code: string) {
@@ -199,6 +200,10 @@ export async function generateOne(
   const finalFormat = spec.format ?? formatFlag;
   const item = buildItem(spec, constants);
   const d2iBytes = await writeD2i([item], constants, finalFormat);
+  const check = await decode(Buffer.from(d2iBytes), constants, "105");
+  if (check.items.length !== 1 || check.items[0].type !== trimmed || check.items[0].quality !== item.quality) {
+    fatal("Item failed v105 verification", "ENCODE_ERROR");
+  }
   const outputPath = resolveOutputPath(spec);
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });

@@ -68,7 +68,7 @@ export function status() {
     fetchedAt: meta.fetchedAt, verified: !!meta.hashes, tables: tables.length };
 }
 
-export async function setup(revision = PIN) {
+export async function setup(revision = PIN, localDir?: string) {
   if (revision === "latest") {
     const body = await download("https://api.github.com/repos/blizzhackers/d2data/commits/master");
     revision = JSON.parse(body.toString()).sha;
@@ -83,7 +83,8 @@ export async function setup(revision = PIN) {
   try {
     for (let i = 0; i < tables.length; i += 4) {
       const batch = await Promise.all(tables.slice(i, i + 4).map(async name => {
-        const bytes = await download(`https://raw.githubusercontent.com/blizzhackers/d2data/${revision}/json/${name}`);
+        const bytes = localDir ? fs.readFileSync(path.join(localDir, name))
+          : await download(`https://raw.githubusercontent.com/blizzhackers/d2data/${revision}/json/${name}`);
         parse(bytes, name);
         return { name, bytes };
       }));
@@ -93,6 +94,7 @@ export async function setup(revision = PIN) {
         totalSize += bytes.length;
       }
     }
+    if (localDir) revision = "local-" + sha256(Buffer.from(JSON.stringify(hashes)));
     fs.writeFileSync(path.join(dir, "_meta.json"), JSON.stringify({
       revision, fetchedAt: new Date().toISOString(), files: tables, hashes,
     }));

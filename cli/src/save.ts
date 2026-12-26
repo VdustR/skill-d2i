@@ -52,7 +52,7 @@ export function inspectSave(bytes: Buffer) {
   while (skills < limit && bytes[skills] === 0) skills++;
   expect(skills, "if");
   expect(skills + 32, "JM");
-  return { version, size: bytes.length, level, strength: stats.get(0)!, strengthBit,
+  return { itemOffset: skills + 32, version, size: bytes.length, level, strength: stats.get(0)!, strengthBit,
     itemCount: bytes.readUInt16LE(skills + 34), checksum: bytes.readUInt32LE(12) };
 }
 

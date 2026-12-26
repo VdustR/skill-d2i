@@ -1,6 +1,6 @@
 {
   "name": "game-d2i-skills",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Generate D2R .d2i item files via natural language",
   "author": {
     "name": "VdustR",

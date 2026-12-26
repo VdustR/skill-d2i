@@ -15,13 +15,15 @@ Run updates and queries in separate invocations.
 | generate, item-builder, d2i-writer | Validate common fields, index bases once per batch, apply defaults and overrides, serialize a fresh item |
 | inspect | Detect JM or raw, retry wider durability on decode errors and calculate requirements |
 | save | Read a narrow v105 character layout and patch only the strength field in a copy |
+| codec | Strict item boundaries, v105 and legacy decoding, verified conversion |
+| inventory | Independent list boundary checks, grid placement, raw extraction and insertion |
+| mcp/server.mjs (outside cli/src) | Read-only stdio tools with per-call CLI isolation |
 
-The installed @dschu012/d2s 2.0.36 package uses v99 constants. Its
-lib/d2/items.js has no dedicated v105 branch for the extra durability or
-chest bits described in older comments. Passing 105 to the writer preserves
-the existing calling convention. A read-back with that same library can miss
-errors shared by encoder and decoder. Treat later patch items, nested jewels
-and stat overflow as compatibility risks. Verify critical imports independently.
+Version 0.3 uses @d2runewizard/d2s 2.0.136. The v105 character reader is
+cross-checked against the player list and fixed-field parser. We avoid calling
+the full character writer because unedited public samples changed during
+serialization. See [save checks](saves.md) for the byte-preservation contract.
+Treat third-party saves as untrusted. Use disposable local copies.
 
 ## Release checks
 

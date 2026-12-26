@@ -1,9 +1,6 @@
-import * as fs from "fs";
-import { D2R_VERSION, D2R_WRITE_VERSION } from "./constants-loader";
-import { readItems } from "@dschu012/d2s/lib/d2/items";
-import { BitReader } from "@dschu012/d2s/lib/binary/bitreader";
+import { decodeFile } from "./codec";
 import { isCached, loadData } from "./data-fetcher";
-import type { IConstantData } from "@dschu012/d2s/lib/d2/types";
+import type { IConstantData } from "@d2runewizard/d2s/lib/d2/types";
 
 // Cached lookup maps — built once on first use, O(1) per lookup after that.
 let reqLvlMaps: {
@@ -149,44 +146,9 @@ function calcRequiredDex(item: any): number | undefined {
   return result > 0 ? result : undefined;
 }
 
+
 export async function inspectItem(filePath: string, constants: IConstantData) {
-  const fileBytes = fs.readFileSync(filePath);
-  if (fileBytes.length < 7 || fileBytes.length > 1024 * 1024) throw new Error("Invalid item file length");
-  let buffer: ArrayBuffer;
-  let detectedFormat: "d2" | "raw";
-
-  // Auto-detect format: JM header (0x4A, 0x4D) = d2 format
-  if (fileBytes.length >= 4 && fileBytes[0] === 0x4a && fileBytes[1] === 0x4d) {
-    if (fileBytes.readUInt16LE(2) > (fileBytes.length - 4) / 7) throw new Error("Invalid JM count");
-    detectedFormat = "d2";
-    buffer = fileBytes.buffer.slice(fileBytes.byteOffset, fileBytes.byteOffset + fileBytes.byteLength);
-  } else {
-    // Raw format — prepend JM header + count=1
-    detectedFormat = "raw";
-    const wrapped = new Uint8Array(4 + fileBytes.length);
-    wrapped[0] = 0x4a; // J
-    wrapped[1] = 0x4d; // M
-    wrapped[2] = 1;    // count (little-endian uint16)
-    wrapped[3] = 0;
-    wrapped.set(fileBytes, 4);
-    buffer = wrapped.buffer;
-  }
-
-  // Try the installed codec first, then exports with wider durability.
-  let items: Awaited<ReturnType<typeof readItems>>;
-  try {
-    const reader105 = new BitReader(buffer);
-    items = await readItems(reader105, D2R_WRITE_VERSION, constants, { extendedStash: false });
-    if (reader105.offset > buffer.byteLength * 8) throw new Error("Truncated item");
-  } catch {
-    const patchedProps = [...constants.magical_properties];
-    patchedProps[72] = { ...patchedProps[72], sB: 10 };
-    const patchedConstants = { ...constants, magical_properties: patchedProps };
-    const reader99 = new BitReader(buffer);
-    items = await readItems(reader99, D2R_VERSION, patchedConstants, { extendedStash: false });
-    if (reader99.offset > buffer.byteLength * 8) throw new Error("Truncated item");
-  }
-
+  const { items, detectedFormat, codec } = await decodeFile(filePath, constants);
   const result = items.map((item) => {
     const base: Record<string, unknown> = {
       type: item.type?.trim(),
@@ -265,5 +227,5 @@ export async function inspectItem(filePath: string, constants: IConstantData) {
   });
 
   if (!result.length) throw new Error("Empty item list");
-  return { detectedFormat, result };
+  return { detectedFormat, codec, result };
 }

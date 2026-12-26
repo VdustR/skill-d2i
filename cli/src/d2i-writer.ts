@@ -1,7 +1,7 @@
-import type { IItem, IConstantData } from "@dschu012/d2s/lib/d2/types";
+import type { IItem, IConstantData } from "@d2runewizard/d2s/lib/d2/types";
 import { D2R_WRITE_VERSION } from "./constants-loader";
 
-import { writeItems } from "@dschu012/d2s/lib/d2/items";
+import { writeItems } from "@d2runewizard/d2s/lib/d2/items";
 
 export type D2iFormat = "d2" | "raw";
 

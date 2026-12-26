@@ -76,7 +76,7 @@ Runeword items have three stat layers:
 ## Error Handling
 
 On parse failure, the output includes `{ success: false, error: "..." }` with the error message. Common causes:
-- Older D2 format (pre-D2R) — only D2R v99 format (`"101"`) is supported
+- Older D2 format (pre-D2R) — the supported codecs target D2R
 - Corrupted or truncated file
 - Wrong file type (not a .d2i)
 
@@ -92,8 +92,8 @@ node "<cli>" --decode ~/Downloads/Enigma.d2i
 
 ## Limitations
 
-- Uses v99 item constants. The item version bits do not specify a save version.
-- Stat names come from `@dschu012/d2s` constants data — some may show empty names if not mapped
+- Tries v105 first, then v99 and v99 with wider durability. The item version bits do not specify a save version.
+- Stat names come from `@d2runewizard/d2s` constants data — some may show empty names if not mapped
 - Does not resolve human-readable item or unique names (outputs codes and IDs)
 - `requiredLevel`, `requiredStr`, `requiredDex` are calculated from d2data (`--setup` required); without d2data cache, these fields are omitted
 - `requiredLevel` matches the actual in-game required level; D2RuneWizard Hero Editor displays incorrect values for magic items

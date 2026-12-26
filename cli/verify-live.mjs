@@ -10,7 +10,7 @@ const root = mkdtempSync(join(tmpdir(), "d2i-live-"));
 const cli = fileURLToPath(new URL("../dist/d2i/scripts/d2i.cjs", import.meta.url));
 function run(...args) {
   return JSON.parse(execFileSync(process.execPath, [cli, ...args], {
-    cwd: root, env: { ...process.env, D2I_DATA_DIR: join(root, "data") }, encoding: "utf8",
+    cwd: root, stdio: "pipe", env: { ...process.env, D2I_DATA_DIR: join(root, "data") }, encoding: "utf8",
   }));
 }
 
@@ -39,7 +39,42 @@ try {
   assert.equal(after.strength, 123);
   run("--save", "modified.d2s", "--strength", "25", "--out", "restored.d2s");
   assert.deepEqual(readFileSync(join(root, "restored.d2s")), original);
-  console.log({ revision, bow: bow.uniqueId, runeword: spirit.name, before, after, restored: true });
+  const base = "https://raw.githubusercontent.com/TrayHard/d2r-saver/44a40daa4c1c4a70dd762e5beb2f0c8d03477f50/test/fixtures/";
+  async function fixture(name) {
+    const response = await fetch(base + name, { signal: AbortSignal.timeout(30000) });
+    assert.equal(response.status, 200);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    writeFileSync(join(root, name), bytes);
+    return bytes;
+  }
+  const hero = "WarlockTest.d2s", stash = "SharedStashSoftCoreV2V105.d2i";
+  const [input, originalStash] = await Promise.all([fixture(hero), fixture(stash)]);
+  const loaded = run("--inventory", hero);
+  assert.equal(loaded.class, "Warlock");
+  assert.equal(loaded.items.length, 26);
+  assert.deepEqual(run("--stash", stash).counts, [15, 7, 0, 0, 0, 56]);
+  run("--extract", stash, "0", "0", "--out", "charm.d2i");
+  assert.equal(run("--insert", hero, "charm.d2i").mode, "preview");
+  const inserted = run("--insert", hero, outputPath, "--out", "gear.d2s");
+  const edited = run("--inventory", "gear.d2s");
+  assert.equal(edited.items.length, 27);
+  assert.equal(edited.items.at(-1).uniqueId, 266);
+  assert.deepEqual(edited.items.slice(0, -1), loaded.items);
+  assert.deepEqual(edited.mercenary, loaded.mercenary);
+  const copy = readFileSync(join(root, "gear.d2s"));
+  const pos = loaded.header.itemOffset;
+  const end = copy.length - input.length;
+  assert.equal(end, inserted.insertedBytes);
+  const restored = Buffer.concat([copy.subarray(0, inserted.offset), copy.subarray(inserted.offset + end)]);
+  input.copy(restored, 8, 8, 16);
+  input.copy(restored, pos + 2, pos + 2, pos + 4);
+  assert.deepEqual(restored, input);
+  run("--extract", "gear.d2s", "hero", "26", "--out", "recovered.d2i");
+  assert.equal(run("--read", "recovered.d2i").items[0].uniqueId, 266);
+  assert.throws(() => run("--insert", "gear.d2s", outputPath), /Duplicate item ID/);
+  assert.deepEqual(readFileSync(join(root, hero)), input);
+  assert.deepEqual(readFileSync(join(root, stash)), originalStash);
+  console.log({ revision, bow: bow.uniqueId, runeword: spirit.name, before, after, restored: true, inserted });
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

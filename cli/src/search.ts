@@ -1,5 +1,5 @@
 import { loadData, DataFileName, isCached } from "./data-fetcher";
-import type { IConstantData } from "@dschu012/d2s/lib/d2/types";
+import type { IConstantData } from "@d2runewizard/d2s/lib/d2/types";
 
 export interface SearchFilters {
   query?: string;

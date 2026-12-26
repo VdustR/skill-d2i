@@ -1,6 +1,6 @@
 ---
 name: d2i
-description: Generate, search and decode Diablo II Resurrected offline .d2i items and loadouts, inspect supported v105 .d2s characters or preview a strength edit. 暗黑破壞神二離線裝備、配裝與角色存檔。
+description: Generate, search and decode Diablo II Resurrected offline .d2i items and loadouts, inspect v105 .d2s characters and shared stashes, export items, preview inventory insertion or strength changes. 暗黑破壞神二離線裝備、配裝與角色存檔。
 ---
 
 # Offline Diablo II tools
@@ -16,7 +16,7 @@ All CLI examples refer to the same executable.
 - Search or generate one item — [items](skills/d2r-items/SKILL.md).
 - Plan a loadout — [loadout](skills/d2r-loadout/SKILL.md), then use the item guide for specs.
 - Inspect an item — [read](skills/d2r-read/SKILL.md).
-- Inspect or edit an offline character — [saves](docs/saves.md). Preview first. Write only a requested new copy. Never replace a live save or insert items into it.
+- Inspect offline characters or stashes, extract items or insert a v105 item — [saves](docs/saves.md). Preview first. Write only a requested new copy. Never replace a live save. Use --convert for known legacy items. Read-only MCP tools cannot create copies.
 
 Use `--data-status` before data-backed operations. Run `--setup` if missing.
 Keep the active revision unless an update is requested. Use a fresh JSON spec

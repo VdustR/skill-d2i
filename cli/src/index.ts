@@ -6,6 +6,8 @@ import { setup as fetchData, status, isCached, loadData } from "./data-fetcher";
 import { search, SearchFilters } from "./search";
 import { resolveItem, resolveRuneword } from "./prop-resolver";
 
+import { extract, insert, inventory, stash } from "./inventory";
+import { convert } from "./codec";
 import { fatal } from "./errors";
 import { inspectItem } from "./inspect";
 import { generateOne } from "./generate";
@@ -94,13 +96,17 @@ async function main() {
 
   switch (cmd) {
     case "--help":
-      console.log("d2i --setup | --update-data [--revision SHA] | --data-status | --lookup NAME | --lookup-skill NAME | --search [filters] | --resolve-stats --quality Q --id N | --read FILE | --file SPEC [--format raw|d2] | --save FILE [--strength N [--out NEW.d2s]]");
+      console.log("d2i --setup | --update-data [--revision SHA] | --import-data DIR | --data-status | --lookup NAME | --lookup-skill NAME | --search [filters] | --resolve-stats --quality Q --id N | --read FILE | --file SPEC [--format raw|d2] | --convert FILE --from 99|99-wide --out NEW.d2i | --inventory HERO.d2s | --stash SHARED.d2i | --extract FILE hero|PAGE INDEX --out NEW.d2i | --insert HERO.d2s ITEM.d2i [--out NEW.d2s] | --save FILE [--strength N [--out NEW.d2s]]");
       return;
     case "--data-status":
       console.log(JSON.stringify({ success: true, ...status() }));
       return;
     case "--save":
       console.log(JSON.stringify({ success: true, ...saveCommand(args.slice(1)) }));
+      return;
+    case "--import-data":
+      if (args.length !== 2 || !args[1]) fatal("Expected local JSON directory", "MISSING_ARG");
+      console.log(JSON.stringify({ success: true, ...await fetchData(undefined, args[1]) }));
       return;
     case "--setup":
     case "--update-data": {
@@ -206,6 +212,22 @@ async function main() {
       return;
     }
 
+    case "--extract":
+      console.log(JSON.stringify({ success: true, ...await extract(args.slice(1), constants) }));
+      return;
+    case "--inventory":
+    case "--stash": {
+      if (args.length !== 2) fatal("Expected one file", "INVALID_ARG");
+      const inspect = cmd === "--stash" ? stash : inventory;
+      console.log(JSON.stringify({ success: true, ...await inspect(args[1], constants) }));
+      return;
+    }
+    case "--insert":
+      console.log(JSON.stringify({ success: true, ...await insert(args.slice(1), constants) }));
+      return;
+    case "--convert":
+      console.log(JSON.stringify({ success: true, ...await convert(args.slice(1), constants) }));
+      return;
     case "--read":
     case "--decode": {
       const filePath = args[1];
@@ -213,12 +235,12 @@ async function main() {
       if (!fs.existsSync(filePath)) fatal(`File not found: ${filePath}`, "FILE_NOT_FOUND");
 
       try {
-        const { detectedFormat, result } = await inspectItem(filePath, constants);
+        const { detectedFormat, codec, result } = await inspectItem(filePath, constants);
         process.stdout.write(
           JSON.stringify({
             success: true,
             file: filePath,
-            detectedFormat,
+            detectedFormat, codec,
             count: result.length,
             items: result,
           }) + "\n"
