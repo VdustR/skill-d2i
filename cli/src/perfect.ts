@@ -84,6 +84,11 @@ function header(p: Profile, hero: number, gear: IItem[]) {
   return h;
 }
 
+// v105 skills.txt leftskill=1 for these actions in the eight layouts.
+// Right-only actions can animate without applying if marked as left skills.
+const leftSkills = new Set([0, 24, 25, 30, 34, 35, 53, 64, 97, 112, 121, 147, 151, 152,
+  240, 245, 251, 394, 398, 400, 401, 402]);
+
 function controller(p: Profile) {
   const b = Buffer.alloc(900);
   b.writeUInt32LE(1);
@@ -91,7 +96,7 @@ function controller(p: Profile) {
     const pos = 4 + j * 28, skill = j === 17 ? 155 : j === 18 ? 149 : p.skills[j % 16] ?? -1;
     b.writeInt32LE(skill, pos);
     b.writeInt32LE(-1, pos + 4);
-    b[pos + 8] = skill === 359 ? 0 : 1;
+    b[pos + 8] = skill === -1 || leftSkills.has(skill) ? 1 : 0;
     b[pos + 12] = 4; b[pos + 16] = 255;
   }
   return b;

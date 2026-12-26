@@ -1,6 +1,6 @@
 {
   "name": "vp-d2r-items-cli",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "CLI for generating D2R .d2i item files",

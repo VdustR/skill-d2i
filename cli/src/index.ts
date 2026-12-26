@@ -98,20 +98,28 @@ async function main() {
   const constants = initConstants();
 
   switch (cmd) {
-    case "--god-charm":
+    case "--god-charm": {
+      const [, flag, outputPath, option, mode] = args;
+      if (flag !== "--out" || !outputPath?.endsWith(".d2i") ||
+          !(args.length === 3 || (args.length === 5 && option === "--teleport" &&
+            (mode === "skill" || mode === "charges")))) {
+        throw new Error("Expected --out NEW.d2i [--teleport skill|charges]");
+      }
+      const stats = [...charm.stats];
+      if (mode === "skill") stats.push({ id: 97, values: [54, 1] });
+      if (mode === "charges") stats.push({ id: 204, values: [1, 54, 255, 255] });
+      const result = await generateOne({ ...charm, stats, quality: "magic", format: "raw", outputPath }, constants, "raw");
+      console.log(JSON.stringify({ success: true, ...result, teleport: mode ?? "off" }));
+      return;
+    }
     case "--new-shared": {
       const outputPath = args[2];
       if (args.length !== 3 || args[1] !== "--out" || !/\.d2i$/i.test(outputPath)) {
         throw new Error("Expected --out NEW.d2i");
       }
-      if (cmd === "--god-charm") {
-        const result = await generateOne({ ...charm, quality: "magic", format: "raw", outputPath }, constants, "raw");
-        console.log(JSON.stringify({ success: true, ...result }));
-      } else {
-        const file = await newShared();
-        fs.writeFileSync(outputPath, file, {flag: "wx"});
-        console.log(JSON.stringify({ success: true, outputPath, fileSize: file.length }));
-      }
+      const file = await newShared();
+      fs.writeFileSync(outputPath, file, {flag: "wx"});
+      console.log(JSON.stringify({ success: true, outputPath, fileSize: file.length }));
       return;
     }
     case "--perfect":
@@ -120,7 +128,7 @@ async function main() {
       console.log(JSON.stringify({ success: true, ...await perfectCommand(args) }));
       return;
     case "--help":
-      console.log("d2i --god-charm --out NEW.d2i | --new-shared --out NEW.d2i | --perfect CLASS|all --out NEW_DIR | --reset-class CLASS --dir DIR [--apply --backup NEW_DIR] | --refill-shared FILE [--out NEW.d2i | --apply --backup NEW_DIR] | --setup | --update-data [--revision SHA] | --import-data DIR | --data-status | --lookup NAME | --lookup-skill NAME | --search [filters] | --resolve-stats --quality Q --id N | --read FILE | --file SPEC [--format raw|d2] | --convert FILE --from 99|99-wide --out NEW.d2i | --inventory HERO.d2s | --stash SHARED.d2i | --extract FILE hero|PAGE INDEX --out NEW.d2i | --insert HERO.d2s ITEM.d2i [--out NEW.d2s] | --save FILE [--strength N [--out NEW.d2s]]");
+      console.log("d2i --god-charm --out NEW.d2i [--teleport skill|charges] | --new-shared --out NEW.d2i | --perfect CLASS|all --out NEW_DIR | --reset-class CLASS --dir DIR [--apply --backup NEW_DIR] | --refill-shared FILE [--out NEW.d2i | --apply --backup NEW_DIR] | --setup | --update-data [--revision SHA] | --import-data DIR | --data-status | --lookup NAME | --lookup-skill NAME | --search [filters] | --resolve-stats --quality Q --id N | --read FILE | --file SPEC [--format raw|d2] | --convert FILE --from 99|99-wide --out NEW.d2i | --inventory HERO.d2s | --stash SHARED.d2i | --extract FILE hero|PAGE INDEX --out NEW.d2i | --insert HERO.d2s ITEM.d2i [--out NEW.d2s] | --save FILE [--strength N [--out NEW.d2s]]");
       return;
     case "--data-status":
       console.log(JSON.stringify({ success: true, ...status() }));

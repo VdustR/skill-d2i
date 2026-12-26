@@ -58,6 +58,12 @@ test("eight classes from a clean directory with no cache", async () => {
     else assert.deepEqual(swap.map(i=>i.runeword_id),[39,155]);
     if (!cl) assert.equal(h.items.find(i=>i.type==="ama").quantity,320);
     const ctl = file("heroes/" + name + ".ctl");
+    for (const slot of [0,16]) {
+      assert.equal(ctl[12+slot*28],1);
+      assert.equal(ctl[12+(slot+4)*28],0);
+      if (cl===6) for (const trap of [1,5]) assert.equal(ctl[12+(slot+trap)*28],0);
+    }
+    for (const shout of [17,18]) assert.equal(ctl[12+shout*28],0);
     assert.deepEqual([0,4,6,17,18].map(j=>ctl.readInt32LE(4+j*28)),[0,54,359,155,149]);
   }
 });
@@ -128,4 +134,15 @@ test("release defaults use a fresh universal charm and synthetic shared inventor
   const hero = "charm-test/AmazonPrefect.d2s";
   run(["--insert",hero,charm[2],"--out","with-charm.d2s"]);
   run(["--insert","with-charm.d2s",charm[2]],1);
+});
+
+test("optional teleport variants preserve the base charm", () => {
+  for (const [mode,id,values] of [["skill",97,[54,1]],["charges",204,[1,54,255,255]]]) {
+    const name = mode + ".d2i";
+    run(["--god-charm","--out",name,"--teleport",mode]);
+    const mods = run(["--read",name]).items[0].magicAttributes;
+    assert.equal(mods.length,55);
+    assert.deepEqual(mods.find(m=>m.id===id).values,values);
+  }
+  run(["--god-charm","--out","oops.d2i","--teleport","unknown"],1);
 });

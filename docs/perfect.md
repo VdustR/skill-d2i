@@ -2,6 +2,10 @@
 
 適用於 D2R v105 術士資料片離線普通模式。八職採超規格 PvE 刷寶配裝，能力、技能點數與裝備屬性超出正常遊戲範圍。
 
+## 已有 Prefect 角色
+
+只修正手把請下載 Controller-Fix.zip，關閉遊戲，先備份再替換需要的同名 .ctl。這會覆寫自訂手把配置。保留 .d2s 和共用倉庫即可延續進度。
+
 ## 產生八職或單一職業
 
 需要 Node.js 22 以上。在可攜版 d2i 目錄執行下列命令。原始碼專案請先執行 npm --prefix cli ci 及 npm --prefix cli run build，再切換到 dist/d2i。這些功能不需要下載資料庫。
@@ -32,12 +36,16 @@ node scripts/d2i.cjs --perfect Amazon --out new-amazon
 
 ~~~sh
 node scripts/d2i.cjs --god-charm --out GodCharm.d2i
+node scripts/d2i.cjs --god-charm --out GodCharmTeleport.d2i --teleport skill
+node scripts/d2i.cjs --god-charm --out GodCharmCharges.d2i --teleport charges
 node scripts/d2i.cjs --insert Hero.d2s GodCharm.d2i
 node scripts/d2i.cjs --insert Hero.d2s GodCharm.d2i --out copy.d2s
 node scripts/d2i.cjs --new-shared --out ModernSharedStashSoftCoreV2.d2i
 ~~~
 
 GodCharm.d2i 是單格通用小護符物品檔，請勿把它當成共用倉庫。使用上面的插入指令先預覽、再輸出副本。遊戲關閉且原檔已備份後，用副本替換原角色檔並維持原檔名。每次產生都有新 ID，同一件物品請勿重複匯入。護符採 54 組屬性，移除附帶等級需求的傳送。八職母檔本身已有傳送來源，未額外放入此護符。
+
+三種護符請擇一。預設款適合低等角色。skill 版提供傳送 +1，會提高使用等級要求。charges 是實驗性選項，寫入 255 次等級 1 傳送聚氣，次數有限，不保證能在等級 1 施放。傳送需在遊戲中綁定。
 
 新倉庫從零建立五個空白裝備頁、滿額材料與金幣，收藏紀錄為空白。若已經有共用倉庫，請改用本文末的補給命令。詳見[驗證紀錄](verification.md)。
 
