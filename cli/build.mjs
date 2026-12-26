@@ -12,11 +12,13 @@ await build({
 });
 const guide = readFileSync(root + "SKILL.md", "utf8")
   .replace(/skills\/d2r-(items|read|loadout)\/SKILL\.md/g, "references/$1.md")
-  .replace("docs/saves.md", "references/saves.md");
+  .replace("docs/saves.md", "references/saves.md")
+  .replace("docs/perfect.md", "references/perfect.md");
 writeFileSync(out + "SKILL.md", guide);
 for (const file of ["LICENSE", "THIRD_PARTY.md"]) cpSync(root + file, out + file);
 cpSync(root + "skills/d2r-items/references", out + "references", { recursive: true });
 for (const mode of ["items", "loadout", "read"]) {
   cpSync(root + "skills/d2r-" + mode + "/SKILL.md", out + "references/" + mode + ".md");
 }
+cpSync(root + "docs/perfect.md", out + "references/perfect.md");
 cpSync(root + "docs/saves.md", out + "references/saves.md");

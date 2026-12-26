@@ -45,7 +45,7 @@ node scripts/d2i.cjs --extract Hero.d2s hero 0 --out first-item.d2i
 Indices start at zero in the returned arrays. Extraction copies one parent
 record with its socket children. Originals remain in place, so loading both
 copies can create duplicate IDs across saves. Material pages cannot be
-exported. Shared stash support targets six-sector v105 files and is read-only.
+exported. Inspection reads the six item sectors of v105 saves. The [separate refill command](perfect.md) also checks the Chronicle and preserves ordinary items.
 
 Use `--insert` without `--out` first. It expects one v105 non-simple item
 with an ID. For known old items use `--convert old.d2i --from 99 --out new.d2i`.

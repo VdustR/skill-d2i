@@ -1,3 +1,4 @@
+import { perfectCommand } from "./perfect-command";
 import * as fs from "fs";
 import { initConstants } from "./constants-loader";
 import { ItemSpec } from "./item-builder";
@@ -95,8 +96,13 @@ async function main() {
   const constants = initConstants();
 
   switch (cmd) {
+    case "--perfect":
+    case "--reset-class":
+    case "--refill-shared":
+      console.log(JSON.stringify({ success: true, ...await perfectCommand(args) }));
+      return;
     case "--help":
-      console.log("d2i --setup | --update-data [--revision SHA] | --import-data DIR | --data-status | --lookup NAME | --lookup-skill NAME | --search [filters] | --resolve-stats --quality Q --id N | --read FILE | --file SPEC [--format raw|d2] | --convert FILE --from 99|99-wide --out NEW.d2i | --inventory HERO.d2s | --stash SHARED.d2i | --extract FILE hero|PAGE INDEX --out NEW.d2i | --insert HERO.d2s ITEM.d2i [--out NEW.d2s] | --save FILE [--strength N [--out NEW.d2s]]");
+      console.log("d2i --perfect CLASS|all --out NEW_DIR | --reset-class CLASS --dir DIR [--apply --backup NEW_DIR] | --refill-shared FILE [--out NEW.d2i | --apply --backup NEW_DIR] | --setup | --update-data [--revision SHA] | --import-data DIR | --data-status | --lookup NAME | --lookup-skill NAME | --search [filters] | --resolve-stats --quality Q --id N | --read FILE | --file SPEC [--format raw|d2] | --convert FILE --from 99|99-wide --out NEW.d2i | --inventory HERO.d2s | --stash SHARED.d2i | --extract FILE hero|PAGE INDEX --out NEW.d2i | --insert HERO.d2s ITEM.d2i [--out NEW.d2s] | --save FILE [--strength N [--out NEW.d2s]]");
       return;
     case "--data-status":
       console.log(JSON.stringify({ success: true, ...status() }));

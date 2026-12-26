@@ -12,7 +12,7 @@ function describe(i: IItem) {
   return { code: i.type, name: i.unique_name || i.set_name || i.type_name,
     id: i.id, quality: i.quality, level: i.level, uniqueId: i.unique_id, setId: i.set_id,
     runewordId: i.runeword_id, location: i.location_id, container: i.alt_position_id,
-    slot: i.equipped_id, x: i.position_x, y: i.position_y, quantity: i.quantity,
+    slot: i.equipped_id, x: i.position_x, y: i.position_y, quantity: i.quantity, materialCount: i.amount_in_shared_stash,
     stats: i.magic_attributes?.map(a => [a.id, a.values]), sockets: i.socketed_items?.map(s => s.type) };
 }
 

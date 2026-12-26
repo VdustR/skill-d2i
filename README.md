@@ -6,6 +6,10 @@ The same Node CLI powers an Agent Skills bundle, the original Claude Code
 plugin and ordinary terminal use. Natural-language interpretation belongs to
 the host agent. The CLI accepts structured arguments and JSON.
 
+## 八職離線母檔 · Perfect saves
+
+[八職母檔、手把、單角重置與共用倉庫補給](docs/perfect.md)支援 v105 普通離線角色。生成指令 `node dist/d2i/scripts/d2i.cjs --perfect all --out new-heroes` 可在建置後離線使用。重置及補給預設只預覽，寫回須指定全新備份目錄。
+
 ## Quick start
 
 Use Node.js 22+ with npm. Run from the repository root.
@@ -88,7 +92,7 @@ The format (raw or JM) is preserved. Recheck unusual affixes and socket bonuses.
 
 Read [the feasibility report](docs/saves.md) before using `--save`. Inspection
 and strength preview leave the original untouched. Only an explicit `--out`
-creates a separate .d2s file. Inventory insertion is experimental and copy-only. Shared stashes are read-only. The public template passed a byte-for-byte reversal test.
+creates a separate .d2s file. Inventory insertion is experimental and copy-only. See [Perfect saves](docs/perfect.md) for the separate shared refill and class reset commands. The public template passed a byte-for-byte reversal test.
 In-game loading and third-party editor compatibility remain unverified.
 
 ## Optional MCP server
