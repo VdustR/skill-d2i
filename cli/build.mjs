@@ -20,5 +20,6 @@ cpSync(root + "skills/d2r-items/references", out + "references", { recursive: tr
 for (const mode of ["items", "loadout", "read"]) {
   cpSync(root + "skills/d2r-" + mode + "/SKILL.md", out + "references/" + mode + ".md");
 }
+cpSync(root + "docs/verification.md", out + "references/verification.md");
 cpSync(root + "docs/perfect.md", out + "references/perfect.md");
 cpSync(root + "docs/saves.md", out + "references/saves.md");

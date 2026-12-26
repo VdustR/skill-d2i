@@ -28,6 +28,19 @@ node scripts/d2i.cjs --perfect Amazon --out new-amazon
 
 每職隨身帶滿本回城書、方塊及九枚護符。個人倉庫保留地獄牛腿、另一本回城書、鑑定書、英雄旗幟和備用喬丹之石。終局材料統一放在共用材料頁。另有 16 瓶全效回復藥水、專職傭兵、三難度任務與傳送點。地圖探索紀錄獨立於傳送點。
 
+## GodCharm 與新倉庫
+
+~~~sh
+node scripts/d2i.cjs --god-charm --out GodCharm.d2i
+node scripts/d2i.cjs --insert Hero.d2s GodCharm.d2i
+node scripts/d2i.cjs --insert Hero.d2s GodCharm.d2i --out copy.d2s
+node scripts/d2i.cjs --new-shared --out ModernSharedStashSoftCoreV2.d2i
+~~~
+
+GodCharm.d2i 是單格通用小護符物品檔，請勿把它當成共用倉庫。使用上面的插入指令先預覽、再輸出副本。遊戲關閉且原檔已備份後，用副本替換原角色檔並維持原檔名。每次產生都有新 ID，同一件物品請勿重複匯入。護符採 54 組屬性，移除附帶等級需求的傳送。八職母檔本身已有傳送來源，未額外放入此護符。
+
+新倉庫從零建立五個空白裝備頁、滿額材料與金幣，收藏紀錄為空白。若已經有共用倉庫，請改用本文末的補給命令。詳見[驗證紀錄](verification.md)。
+
 ## 單角重置
 
 請先關閉遊戲及會改寫存檔的同步程式。用實際路徑替換範例中的 SAVE_DIR 和備份目錄。僅指定要重置的角色。預覽不寫入任何檔案。

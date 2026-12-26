@@ -57,6 +57,7 @@ test("ordinary equipment, Chronicle, above-target amounts, metadata and unknown 
   equipment.alt_position_id = 5;
   const ordinary = await encode([equipment]);
   const before = fixture(list, ordinary);
+  before.writeUInt16LE(1, before.length - 148 + 70); // non-empty set collection
   before.writeUInt32LE(3_000_000, 12);
   const after = await refillShared(before);
   const items = await contents(after, 340 + ordinary.length - 4);
@@ -71,7 +72,7 @@ test("ordinary equipment, Chronicle, above-target amounts, metadata and unknown 
 
 test("bad framing, unsupported mode, duplicate or inconsistent stacks are rejected", async () => {
   const buf = fixture();
-  for (const offset of [0, 4, 8, 16, 20, 64, 340 + 20, 408 + 64]) {
+  for (const offset of [0, 4, 8, 16, 20, 64, 340 + 20, 408 + 64, 408 + 68]) {
     const bad = Buffer.from(buf);
     bad[offset] ^= 1;
     await assert.rejects(refillShared(bad));

@@ -10,7 +10,11 @@ node dist/d2i/scripts/d2i.cjs --read examples/cheats/god-charm.d2i
 
 Items with stats beyond game-possible ranges (**IMPOSSIBLE** class). Useful for testing or messing around in single-player.
 
-### god-charm.d2i
+### GodCharm.json
+
+Current universal offline small charm. Run `node dist/d2i/scripts/d2i.cjs --god-charm --out GodCharm.d2i` to generate a fresh item ID. The 54 modifiers omit Teleport and skill-specific level requirements. See [verification](../docs/verification.md).
+
+### god-charm.d2i (legacy codec fixture)
 
 A magic Small Charm with every stat pushed to its bit-field maximum.
 

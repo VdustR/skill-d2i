@@ -37,7 +37,8 @@ function split(raw: Buffer): Buffer[] {
     const size = part.readUInt32LE(16);
     if (size < 68 || size > part.length) throw new Error("Invalid stash sector size");
     if (kind === 2) {
-      if (size < 72 || part.readUInt32LE(64) !== 0xc0eaedc0 || part.readUInt32LE(68) !== 1) {
+      // The high word at 70 is the set-item count, not part of the version.
+      if (size < 84 || part.readUInt32LE(64) !== 0xc0eaedc0 || part.readUInt16LE(68) !== 1) {
         throw new Error("Unsupported Chronicle");
       }
     } else if (part.toString("latin1", 64, 66) !== "JM" || part.readUInt16LE(66) > (size - 68) / 7) {
@@ -105,4 +106,18 @@ export async function refillShared(raw: Buffer): Promise<Buffer> {
   pages[5].writeUInt32LE(pages[5].length, 16);
   for (const page of pages.slice(0, 5)) page.writeUInt32LE(Math.max(page.readUInt32LE(12), 2_500_000), 12);
   return Buffer.concat(pages);
+}
+
+// Build an empty softcore stash in memory. A release must never inherit a player's Chronicle.
+export async function newShared(): Promise<Buffer> {
+  const pages = [0, 0, 0, 0, 0, 1, 2].map(kind => {
+    const b = Buffer.alloc(kind === 2 ? 148 : 68);
+    [0xaa55aa55, 2, 105, 0, b.length, kind].forEach((n, i) => b.writeUInt32LE(n, i * 4));
+    if (kind === 2) {
+      b.writeUInt32LE(0xc0eaedc0, 64);
+      b.writeUInt16LE(1, 68);
+    } else b.write("JM", 64, "ascii");
+    return b;
+  });
+  return refillShared(Buffer.concat(pages));
 }

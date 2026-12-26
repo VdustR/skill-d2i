@@ -10,6 +10,17 @@ the host agent. The CLI accepts structured arguments and JSON.
 
 [八職母檔、手把、單角重置與共用倉庫補給](docs/perfect.md)支援 v105 普通離線角色。生成指令 `node dist/d2i/scripts/d2i.cjs --perfect all --out new-heroes` 可在建置後離線使用。重置及補給預設只預覽，寫回須指定全新備份目錄。
 
+### 通用小護符與共用倉庫
+
+[驗證版本及實測範圍](docs/verification.md) · [GitHub Releases](https://github.com/VdustR/skill-d2i/releases)
+
+~~~sh
+node dist/d2i/scripts/d2i.cjs --god-charm --out GodCharm.d2i
+node dist/d2i/scripts/d2i.cjs --new-shared --out ModernSharedStashSoftCoreV2.d2i
+~~~
+
+已有共用倉庫時請使用 `--refill-shared`。直接覆蓋會清空既有共用裝備及收藏紀錄。
+
 ## Quick start
 
 Use Node.js 22+ with npm. Run from the repository root.

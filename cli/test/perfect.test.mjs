@@ -106,3 +106,26 @@ test("shared stash CLI keeps source intact in copy mode, rejects damage and is i
   run([...args,"--apply","--backup","invalid"],1);
   assert.equal(file("shared.d2i").length,200);
 });
+
+test("release defaults use a fresh universal charm and synthetic shared inventory", () => {
+  const charm = ["--god-charm","--out","GodCharm.d2i"];
+  const shared = ["--new-shared","--out","shared-new.d2i"];
+  run(charm); run(shared);
+  run(charm, 1); run(shared, 1);
+  const [item] = run(["--read",charm[2]]).items;
+  assert.equal(item.type,"cm1");
+  assert.equal(item.level,1);
+  assert.equal(item.magicPrefix + item.magicSuffix,0);
+  assert.equal(item.magicAttributes.length,54);
+  assert(!item.magicAttributes.some(m=>[83,92,94,97,107,188].includes(m.id)));
+  const info = run(["--stash",shared[2]]);
+  assert.deepEqual(info.counts,[0,0,0,0,0,91]);
+  assert.equal(info.sharedGold,12500000);
+  assert.equal(info.pages[5].items.reduce((n,i)=>n+i.materialCount,0),6797);
+  assert(file(shared[2]).subarray(-78).every(x=>x===0));
+  assert.equal(run(["--refill-shared",shared[2]]).files[0].changed,false);
+  run(["--perfect","Amazon","--out","charm-test"]);
+  const hero = "charm-test/AmazonPrefect.d2s";
+  run(["--insert",hero,charm[2],"--out","with-charm.d2s"]);
+  run(["--insert","with-charm.d2s",charm[2]],1);
+});

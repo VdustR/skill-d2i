@@ -18,7 +18,7 @@ All CLI examples refer to the same executable.
 - Inspect an item — [read](skills/d2r-read/SKILL.md).
 - Inspect offline characters or stashes, extract items or insert a v105 item — [saves](docs/saves.md). Preview first. Write only a requested new copy. Use --convert for known legacy items. Read-only MCP tools cannot create copies.
 
-- Generate level 99 offline Prefect presets, reset one Prefect pair, or replenish shared materials and gold — [perfect saves](docs/perfect.md). Preview changes first. Only use --apply for a requested replacement, with D2R closed and a new backup path. These commands work without a data download.
+- Generate a universal GodCharm (--god-charm), a fresh shared stash (--new-shared), or level 99 offline Prefect presets, reset one Prefect pair, or replenish shared materials and gold — [perfect saves](docs/perfect.md). Preview changes first. Only use --apply for a requested replacement, with D2R closed and a new backup path. These commands work without a data download.
 
 Use `--data-status` before data-backed operations. Run `--setup` if missing.
 Keep the active revision unless an update is requested. Use a fresh JSON spec
